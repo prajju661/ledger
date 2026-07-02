@@ -124,13 +124,20 @@ http://localhost:3000
 
 Add screenshots here:
 
-- Home Page
-- Dashboard
-- AI Chat
-- WhereDidItGo
-- Repeat
-- LifeLog
-- Settings
+- Home Page----<img width="1917" height="965" alt="image" src="https://github.com/user-attachments/assets/495582e8-d8c8-42cc-b57b-c8afc5158222" />
+
+- Dashboard----<img width="1920" height="973" alt="image" src="https://github.com/user-attachments/assets/51080772-ed05-4590-b3d1-99d73df7f695" />
+
+- AI Chat----<img width="1918" height="967" alt="image" src="https://github.com/user-attachments/assets/edf6d758-65c5-46d5-bc51-497d936e7c84" />
+
+- WhereDidItGo----<img width="1920" height="972" alt="image" src="https://github.com/user-attachments/assets/f5e32ced-3cec-49d6-9235-8b46f05c7570" />
+
+- Repeat----<img width="1920" height="972" alt="image" src="https://github.com/user-attachments/assets/3eed4c52-b02f-43bf-8437-c7e602e297f0" />
+
+- LifeLog----<img width="1920" height="971" alt="image" src="https://github.com/user-attachments/assets/4058fad6-2aea-4532-b8e7-cde85d6351e6" />
+
+- Settings----<img width="1920" height="966" alt="image" src="https://github.com/user-attachments/assets/20927fcf-70d4-4744-97a6-fc31074cbc91" />
+
 
 ---
 
