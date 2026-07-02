@@ -1,7 +1,11 @@
 /** App-wide constants — import from here, never hardcode these inline */
 
 export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME ?? 'LifeLedger AI'
-export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+export const APP_URL =
+  process.env.NEXT_PUBLIC_APP_URL ||
+  (process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : 'http://localhost:3000')
 
 // ─── Storage ─────────────────────────────────────────────────────────────────
 export const ITEM_IMAGES_BUCKET =
