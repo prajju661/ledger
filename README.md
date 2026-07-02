@@ -162,10 +162,8 @@ Database:
 
 ## 👨‍💻 Author
 
-**Prajvalitha**
+**Srisailam Prajvalitha**
 
 ---
 
-## 📄 License
 
-This project was developed for educational purposes as part of the OnlyAI Academy Full Stack AI Program.
