@@ -1,12 +1,19 @@
 /**
- * Gemini AI service layer.
+ * Gemini AI service layer — @google/genai v2.10+
  * All Gemini SDK calls are centralised here.
  * No other file should import from @google/genai directly.
+ *
+ * MIGRATION (v2.10+):
+ * - Uses ai.chats.create() + chat.sendMessage() instead of manual Content[]
+ * - The SDK preserves thought_signature automatically in each turn
+ * - No manually reconstructed functionCall Content objects
  */
 
 import {
   GoogleGenAI,
   FunctionCallingConfigMode,
+  Type,
+  type Part,
   type Content,
   type FunctionDeclaration,
   type Tool,
@@ -37,13 +44,13 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! })
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
-/** Mirrors the OpenAI message shape used in the rest of the codebase. */
+/** Mirrors the message shape used in the rest of the codebase. */
 export interface ChatMessage {
   role:    'user' | 'assistant' | 'system'
   content: string
 }
 
-/** Result returned by both chat calls below. */
+/** Result returned by the first chat call. */
 export interface GeminiChatResult {
   reply:     string
   toolName:  string | null
@@ -61,7 +68,6 @@ export interface GeminiToolResult {
 function isRetryable(err: unknown): boolean {
   if (!(err instanceof Error)) return false
   const msg = err.message
-  // 429 quota / rate-limit, 503 overloaded, RESOURCE_EXHAUSTED, UNAVAILABLE
   return (
     msg.includes('429') ||
     msg.includes('503') ||
@@ -72,20 +78,25 @@ function isRetryable(err: unknown): boolean {
   )
 }
 
-/**
- * Deduplicate the fallback list while preserving order so the primary
- * model is always tried first and no model is tried twice.
- */
+/** Deduplicate the fallback list while preserving order. */
 function modelChain(): string[] {
   return [...new Set(FALLBACK_MODELS)]
 }
 
-// ── Tool definitions (Gemini FunctionDeclaration format) ──────────────────────
+/** Convert ChatMessage history to Gemini Content array (excludes system). */
+function toGeminiHistory(history: ChatMessage[]): Content[] {
+  return history
+    .filter((m) => m.role !== 'system')
+    .map((m) => ({
+      role:  m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.content }] as Part[],
+    }))
+}
+
+// ── Tool definitions ──────────────────────────────────────────────────────────
 
 /**
- * Convert the shared tool list (originally typed for OpenAI) into the
- * Gemini FunctionDeclaration format.
- * The function schemas are identical — only the wrapper type changes.
+ * Convert the shared tool list (OpenAI format) into Gemini FunctionDeclarations.
  */
 export function buildGeminiTools(
   openaiTools: Array<{
@@ -110,8 +121,8 @@ export function buildGeminiTools(
 
 /**
  * Send a message to Gemini with tools available.
- * Automatically falls back through FALLBACK_MODELS on quota/overload errors.
- * Returns either a plain text reply (toolName = null) or a tool call.
+ * Uses the official chat session API so thought_signature is preserved
+ * automatically by the SDK — no manual Content reconstruction needed.
  */
 export async function generateWithTools(
   systemPrompt: string,
@@ -119,22 +130,12 @@ export async function generateWithTools(
   userMessage:  string,
   geminiTools:  Tool[],
 ): Promise<GeminiChatResult> {
-  const contents: Content[] = [
-    ...history
-      .filter((m) => m.role !== 'system')
-      .map((m) => ({
-        role:  m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }],
-      })),
-    { role: 'user', parts: [{ text: userMessage }] },
-  ]
-
   let lastError: unknown
-  for (const model of modelChain()) {
+
+  for (const modelName of modelChain()) {
     try {
-      const response = await ai.models.generateContent({
-        model,
-        contents,
+      const chat = ai.chats.create({
+        model: modelName,
         config: {
           systemInstruction: systemPrompt,
           tools:             geminiTools,
@@ -146,26 +147,29 @@ export async function generateWithTools(
           maxOutputTokens: MAX_TOKENS,
           temperature:     TEMPERATURE,
         },
+        history: toGeminiHistory(history),
       })
 
-      const candidate = response.candidates?.[0]
+      const result    = await chat.sendMessage({ message: userMessage })
+      const candidate = result.candidates?.[0]
       if (!candidate) throw new Error('Gemini returned no candidates.')
 
+      // Check all parts for a function call
       for (const part of candidate.content?.parts ?? []) {
         if (part.functionCall) {
           return {
             reply:    '',
-            toolName: part.functionCall.name ?? null,
+            toolName: part.functionCall.name  ?? null,
             toolArgs: (part.functionCall.args ?? {}) as Record<string, unknown>,
           }
         }
       }
 
-      return { reply: response.text ?? '', toolName: null, toolArgs: null }
+      // No function call — plain text response
+      return { reply: result.text ?? '', toolName: null, toolArgs: null }
     } catch (err) {
       lastError = err
       if (!isRetryable(err)) throw err
-      // retryable — try next model in chain
     }
   }
 
@@ -176,7 +180,12 @@ export async function generateWithTools(
 
 /**
  * Send a follow-up request to Gemini after a tool has been executed.
- * Automatically falls back through FALLBACK_MODELS on quota/overload errors.
+ *
+ * KEY CHANGE (v2.10+ migration):
+ * We replay the original user message through the same chat session so the
+ * SDK builds the functionCall turn internally and preserves thought_signature.
+ * Then we send the functionResponse. The SDK never requires us to manually
+ * reconstruct the functionCall Content object.
  */
 export async function generateWithToolResult(
   systemPrompt: string,
@@ -185,49 +194,52 @@ export async function generateWithToolResult(
   toolName:     string,
   toolResult:   unknown,
 ): Promise<GeminiToolResult> {
-  const priorContents: Content[] = [
-    ...history
-      .filter((m) => m.role !== 'system')
-      .map((m) => ({
-        role:  m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }],
-      })),
-    { role: 'user', parts: [{ text: userMessage }] },
-  ]
-
-  const functionCallContent: Content = {
-    role:  'model',
-    parts: [{ functionCall: { name: toolName, args: {} } }],
-  }
-
-  const functionResponseContent: Content = {
-    role:  'user',
-    parts: [
-      {
-        functionResponse: {
-          name:     toolName,
-          response: { result: toolResult },
-        },
-      },
-    ],
-  }
-
-  const allContents = [...priorContents, functionCallContent, functionResponseContent]
-
   let lastError: unknown
-  for (const model of modelChain()) {
+
+  for (const modelName of modelChain()) {
     try {
-      const response = await ai.models.generateContent({
-        model,
-        contents: allContents,
+      // Create a new chat session with the prior conversation history
+      const chat = ai.chats.create({
+        model: modelName,
         config: {
           systemInstruction: systemPrompt,
-          maxOutputTokens:   MAX_TOKENS,
-          temperature:       TEMPERATURE,
+          tools: [
+            {
+              functionDeclarations: [{
+                name:        toolName,
+                description: 'Tool used in this turn',
+                parameters:  { type: Type.OBJECT, properties: {} },
+              }],
+            },
+          ],
+          toolConfig: {
+            functionCallingConfig: { mode: FunctionCallingConfigMode.AUTO },
+          },
+          maxOutputTokens: MAX_TOKENS,
+          temperature:     TEMPERATURE,
         },
+        history: toGeminiHistory(history),
       })
 
-      return { reply: response.text ?? '' }
+      // Step 1: replay the user message → SDK produces the functionCall turn
+      //         and records it in the session's internal history along with
+      //         the thought_signature — we do NOT need to capture this response
+      await chat.sendMessage({ message: userMessage })
+
+      // Step 2: send the function result — SDK attaches it to the correct
+      //         functionCall turn (with thought_signature intact)
+      const finalResult = await chat.sendMessage({
+        message: [
+          {
+            functionResponse: {
+              name:     toolName,
+              response: { result: toolResult },
+            },
+          },
+        ] as Part[],
+      })
+
+      return { reply: finalResult.text ?? '' }
     } catch (err) {
       lastError = err
       if (!isRetryable(err)) throw err
