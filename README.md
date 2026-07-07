@@ -59,6 +59,8 @@ AI was used for:
 - Feature implementation
 - Deployment support
 
+Application AI Model
+- Google Gemini API – Powers the LifeGuide AI assistant for answering user queries and providing productivity guidance.
 ---
 
 ## 📂 Project Structure
