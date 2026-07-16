@@ -248,3 +248,36 @@ export async function generateWithToolResult(
 
   throw lastError
 }
+
+/**
+ * Simple text generation without tools.
+ * Ideal for summarisation, recommendations, and greeting copy.
+ */
+export async function generateText(
+  systemPrompt: string,
+  userMessage: string
+): Promise<string> {
+  let lastError: unknown
+
+  for (const modelName of modelChain()) {
+    try {
+      const response = await ai.models.generateContent({
+        model: modelName,
+        contents: [
+          { role: 'user', parts: [{ text: userMessage }] }
+        ],
+        config: {
+          systemInstruction: systemPrompt,
+          maxOutputTokens: MAX_TOKENS,
+          temperature: TEMPERATURE,
+        }
+      })
+      return response.text ?? ''
+    } catch (err) {
+      lastError = err
+      if (!isRetryable(err)) throw err
+    }
+  }
+
+  throw lastError
+}

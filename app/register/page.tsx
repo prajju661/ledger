@@ -122,7 +122,7 @@ export default function RegisterPage() {
       }
 
       toast.success('Account created! Signing you in…')
-      router.push('/dashboard')
+      router.push('/onboarding')
       router.refresh()
     } catch {
       triggerShake()
