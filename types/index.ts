@@ -1,11 +1,16 @@
 /** All shared TypeScript interfaces and types for LifeLedger AI */
 
+// ─── User Roles ───────────────────────────────────────────────────────────────
+
+export type UserType = 'child' | 'professional' | 'homemaker' | 'elder'
+
 // ─── User / Auth ──────────────────────────────────────────────────────────────
 
 export interface Profile {
   id: string
   name: string
   avatar_url?: string | null
+  user_type?: UserType | null
   created_at: string
   updated_at: string
 }
