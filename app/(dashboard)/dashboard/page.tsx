@@ -49,7 +49,7 @@ export default async function DashboardPage() {
       .limit(5),
 
     // User profile
-    supabase.from('profiles').select('name').eq('id', user.id).single(),
+    supabase.from('profiles').select('name, user_type, avatar_url').eq('id', user.id).single(),
   ])
 
   const stats = {
@@ -66,14 +66,23 @@ export default async function DashboardPage() {
   }
 
   const userName = profileRes.data?.name ?? user.email?.split('@')[0] ?? 'User'
+  const avatarUrl = profileRes.data?.avatar_url
+  const dbUserType = profileRes.data?.user_type
+  const userType = (dbUserType === 'student'
+    ? 'child'
+    : dbUserType === 'senior'
+    ? 'elder'
+    : dbUserType) as 'child' | 'professional' | 'homemaker' | 'elder' | null
 
   return (
     <PageTransition>
       <DashboardPageClient
         userName={userName}
+        avatarUrl={avatarUrl}
         stats={stats}
         routines={(upcomingRoutinesRes.data ?? []) as Routine[]}
         logs={(recentLogsRes.data ?? []) as ActivityLog[]}
+        userType={userType}
       />
     </PageTransition>
   )

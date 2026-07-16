@@ -63,7 +63,7 @@ export function TopBar({ user, onMenuClick }: TopBarProps) {
   }, [])
 
   useEffect(() => {
-    void fetchOverdue()
+    void (async () => { await fetchOverdue() })()
     // Refresh every 5 minutes
     const id = setInterval(() => void fetchOverdue(), 5 * 60 * 1000)
     return () => clearInterval(id)

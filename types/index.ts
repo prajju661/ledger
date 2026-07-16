@@ -152,3 +152,27 @@ export type AccentColor = 'cyan' | 'emerald' | 'amber' | 'indigo' | 'none'
 export type ButtonVariant = 'primary' | 'ghost' | 'danger' | 'icon'
 
 export type BadgeVariant = 'success' | 'warning' | 'error' | 'info' | 'default'
+
+// ─── Goals ────────────────────────────────────────────────────────────────────
+
+export interface Goal {
+  id: string
+  user_id: string
+  title: string
+  description?: string | null
+  status: 'active' | 'completed' | 'archived'
+  created_at: string
+}
+
+/** Structured plan returned by the AI Goal Planner */
+export interface GoalPlan {
+  summary: string
+  dailySteps: string[]
+  weeklyMilestones: string[]
+  suggestedRoutines: Array<{
+    title: string
+    frequency: 'daily' | 'weekly'
+    notes?: string
+  }>
+}
+
