@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { generateText } from '@/lib/ai/gemini'
-import { format, formatDistanceToNow, parseISO } from 'date-fns'
-
+import { buildUnifiedSystemPrompt, normalizeUserType } from '@/lib/ai/personalityConfig'
+import { buildAIContext } from '@/lib/ai/contextBuilder'
 // GET /api/profile — fetch the current user's profile or generate AI summary
 export async function GET(request: NextRequest) {
   try {
@@ -17,71 +17,28 @@ export async function GET(request: NextRequest) {
     const isSummaryRequest = searchParams.get('summary') === 'true'
 
     if (isSummaryRequest) {
-      // 1. Fetch profile to get name and user_type
+      // 1. Fetch profile name and user type
       const { data: profile, error: profileErr } = await supabase
         .from('profiles')
         .select('name, user_type')
         .eq('id', user.id)
-        .single()
+        .maybeSingle()
 
       if (profileErr || !profile) {
         return NextResponse.json({ data: null, error: 'Profile not found.' }, { status: 404 })
       }
 
       const userName = profile.name
-      const dbUserType = profile.user_type
-      const userType = dbUserType === 'student' ? 'child' : dbUserType === 'senior' ? 'elder' : dbUserType
+      const userType = normalizeUserType(profile.user_type)
 
-      // 2. Fetch routines due today (is_active = true, next_due <= today)
-      const todayStr = format(new Date(), 'yyyy-MM-dd')
-      const { data: routines } = await supabase
-        .from('routines')
-        .select('title')
-        .eq('user_id', user.id)
-        .eq('is_active', true)
-        .lte('next_due', todayStr)
+      // 2. Fetch unified AI context
+      const contextStr = await buildAIContext(user.id)
 
-      const pendingRoutinesCount = routines?.length ?? 0
+      // 3. Build unified system prompt in summary mode
+      const systemPrompt = buildUnifiedSystemPrompt(userName, userType, contextStr, 'summary')
 
-      // 3. Fetch total items count
-      const { count: itemsCount } = await supabase
-        .from('items')
-        .select('id', { count: 'exact', head: true })
-        .eq('user_id', user.id)
-
-      // 4. Fetch recent logs (last 5 logs)
-      const { data: logs } = await supabase
-        .from('activity_logs')
-        .select('title, completed_at')
-        .eq('user_id', user.id)
-        .order('completed_at', { ascending: false })
-        .limit(5)
-
-      const recentLogsSummary = logs && logs.length > 0 
-        ? logs.map(l => `${l.title} (${formatDistanceToNow(parseISO(l.completed_at), { addSuffix: true })})`).join(', ')
-        : 'None'
-
-      // 5. Construct Prompts
-      const systemPrompt = `You are a helpful personal assistant AI for LifeLedger AI.
-Your task is to generate a personalized daily summary for a user based on their role and current data.
-Keep the summary short, warm, and motivating. It MUST be exactly 2 to 4 sentences.
-Do NOT output any prefix, headers, bullet points, or metadata—output ONLY the plain text summary sentences.
-Adapt your style and tone based on the user's role:
-- 'child': Friendly, fun, and encouraging. Highlight school/play routines and tasks.
-- 'professional': Professional, motivating, and focused. Highlight work habits and schedules.
-- 'homemaker': Supportive, organized, and warm. Focus on household tasks, shopping lists, and routines.
-- 'elder': Warm, calm, gentle, and caring. Focus on wellness, medicines, and daily walks.`
-
-      const userMessage = `User Name: ${userName}
-Role: ${userType || 'professional'}
-Current Date: ${format(new Date(), 'EEEE, MMMM d, yyyy')}
-Current Time: ${format(new Date(), 'h:mm a')}
-Routines Due Today: ${pendingRoutinesCount} routines pending.
-Total Items Cataloged: ${itemsCount || 0} items.
-Recent Activity Logs: ${recentLogsSummary}`
-
-      // 6. Generate Summary using Gemini
-      const summaryText = await generateText(systemPrompt, userMessage)
+      // 4. Generate daily summary text
+      const summaryText = await generateText(systemPrompt, `Generate the summary for ${userName}.`)
 
       return NextResponse.json({ data: { summary: summaryText.trim() }, error: null })
     }
@@ -128,7 +85,17 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ data: null, error: 'Invalid request body.' }, { status: 400 })
     }
 
-    const updates = body as { name?: string; avatar_url?: string | null; user_type?: string | null }
+    const updates = body as {
+      name?: string
+      avatar_url?: string | null
+      user_type?: string | null
+      blood_group?: string | null
+      doctor_name?: string | null
+      doctor_phone?: string | null
+      emergency_contact_name?: string | null
+      emergency_contact_phone?: string | null
+      medical_notes?: string | null
+    }
 
     // Validate name if provided
     if (updates.name !== undefined) {
@@ -162,6 +129,12 @@ export async function PUT(request: NextRequest) {
       }
       updatePayload.user_type = dbUserType
     }
+    if ('blood_group' in updates) updatePayload.blood_group = updates.blood_group
+    if ('doctor_name' in updates) updatePayload.doctor_name = updates.doctor_name
+    if ('doctor_phone' in updates) updatePayload.doctor_phone = updates.doctor_phone
+    if ('emergency_contact_name' in updates) updatePayload.emergency_contact_name = updates.emergency_contact_name
+    if ('emergency_contact_phone' in updates) updatePayload.emergency_contact_phone = updates.emergency_contact_phone
+    if ('medical_notes' in updates) updatePayload.medical_notes = updates.medical_notes
 
     const { data: profile, error } = await supabase
       .from('profiles')

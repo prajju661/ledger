@@ -14,18 +14,19 @@ import {
   Activity,
   AlertTriangle,
   HelpCircle,
-  TrendingUp,
-  Sparkles,
-  Lightbulb,
 } from 'lucide-react'
 import { UpcomingRoutines } from './UpcomingRoutines'
 import { RecentActivity } from './RecentActivity'
 import { QuickActions } from './QuickActions'
 import { AISummaryCard } from './AISummaryCard'
-import { InsightCard } from './InsightCard'
+import { InsightsWidget } from './InsightsWidget'
 import { WidgetCard } from './WidgetCard'
+import { EmergencyCard } from '../emergency/EmergencyCard'
+import { HomeworkTrackerWidget } from './child/HomeworkTrackerWidget'
+import { StudyProgressWidget } from './child/StudyProgressWidget'
+import { AchievementsWidget } from './child/AchievementsWidget'
 import type { WidgetConfig } from './dashboardConfig'
-import type { Routine, ActivityLog, UserType } from '@/types'
+import type { Routine, ActivityLog, UserType, Profile, HomeworkState } from '@/types'
 
 interface WidgetRendererProps {
   widget: WidgetConfig
@@ -41,6 +42,9 @@ interface WidgetRendererProps {
   userType?: UserType | null
   onRoutineAdded?: (routine: Routine) => void
   onLogAdded?: (log: ActivityLog) => void
+  profile?: Profile | null
+  todayMedicines?: Routine[]
+  homeworkState?: HomeworkState
 }
 
 const iconMap = {
@@ -67,6 +71,9 @@ export function WidgetRenderer({
   userType,
   onRoutineAdded,
   onLogAdded,
+  profile,
+  todayMedicines,
+  homeworkState,
 }: WidgetRendererProps) {
   switch (widget.type) {
     case 'upcoming-routines':
@@ -93,31 +100,58 @@ export function WidgetRenderer({
         />
       )
 
-    case 'insights':
-      return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
-          <InsightCard
-            title="Habit Loops & Routines"
-            description="AI-driven analysis of your routine completion streaks and optimal times coming soon."
-            icon={<TrendingUp size={18} className="text-success" />}
-            accent="emerald"
-          />
-          <InsightCard
-            title="Activity Patterns"
-            description="We will identify correlations between logged tasks, productivity hours, and energy levels."
-            icon={<Sparkles size={18} className="text-accent-glow" />}
-            accent="indigo"
-          />
-          <InsightCard
-            title="Personalized AI Tips"
-            description="Receive proactive recommendations on item placement and habit building from your assistant."
-            icon={<Lightbulb size={18} className="text-warning" />}
-            accent="amber"
-          />
-        </div>
-      )
+    case 'insights': {
+      const resolvedType = userType || 'professional'
+      return <InsightsWidget userType={resolvedType} />
+    }
 
     case 'role-widget': {
+      if (userType === 'child') {
+        const {
+          homework = [],
+          loading = true,
+          addHomework = async () => false,
+          updateHomework = async () => false,
+          deleteHomework = async () => false,
+        } = homeworkState || {}
+        if (widget.id === 'homework') {
+          return (
+            <HomeworkTrackerWidget
+              homework={homework}
+              loading={loading}
+              addHomework={addHomework}
+              updateHomework={updateHomework}
+              deleteHomework={deleteHomework}
+            />
+          )
+        }
+        if (widget.id === 'study') {
+          return (
+            <StudyProgressWidget
+              homework={homework}
+              loading={loading}
+            />
+          )
+        }
+        if (widget.id === 'achievements') {
+          return (
+            <AchievementsWidget
+              homework={homework}
+              loading={loading}
+            />
+          )
+        }
+      }
+
+      if (widget.id === 'emergency' && userType === 'elder') {
+        return (
+          <EmergencyCard
+            profile={profile || null}
+            todayMedicines={todayMedicines || []}
+          />
+        )
+      }
+
       const IconComponent =
         iconMap[widget.icon as keyof typeof iconMap] || HelpCircle
       return (

@@ -1,178 +1,111 @@
 # 🧠 LifeLedger AI
 
-An AI-powered personal life management application that helps users organize their daily life, track important items, manage routines, log activities, and interact with an AI assistant—all from one dashboard.
-
----
-
-## 🚀 Live Demo
-
-**Live Application:** https://lifeledger-ai.vercel.app
+An intelligent, AI-powered personal life management application designed to organize daily life, track items, manage routines, schedule activities, and coordinate with family members—all customized to specific user roles and backed by a unified personal assistant.
 
 ---
 
 ## 📌 Features
 
-- 🔐 Secure User Authentication using Supabase
-- 👤 User Profile & Settings
-- 📦 WhereDidItGo – Track important items
-- 🔄 Repeat – Manage daily, weekly, and custom routines
-- 📝 LifeLog – Record important activities
-- 🤖 LifeGuide AI – AI-powered assistant for productivity and life management
-- 📊 Dashboard with user statistics
-- 📱 Responsive UI for desktop and mobile
-- ☁️ Cloud database using PostgreSQL (Supabase)
+### Core Management
+* **🔐 Secure Auth**: Built on Supabase Authentication with protected, role-based dashboards.
+* **👤 Dynamic Dashboard**: Auto-organizes sections, metrics, and panels tailored to user profiles.
+* **📦 WhereDidItGo**: Track locations and storage of critical objects.
+* **🔄 Repeat (Routines)**: Manage recurring daily, weekly, and custom tasks.
+* **📝 LifeLog**: Log completed activities with timestamps and searchable records.
+
+### Unified AI Assistant Upgrade
+* **🧠 Unified AI Assistant**: The assistant queries the user's complete context in parallel (active routines, pending tasks, goals, activity logs, elder metrics, and family connections) before replying, offering hyper-personalized, context-aware answers.
+* **⚡ AI Quick Actions**: One-click custom prompts targeting specific schedule plans.
+* **📅 Plan My Day**: Generates a complete daily plan detailing Morning, Afternoon, Evening, Priorities, and breaks based on real due tasks.
+* **💡 AI Summary Card**: Dynamic, 2-4 sentence personalized greetings, priorities, alerts, and motivational recommendations on dashboard mount.
+* **🎯 AI Goal Planner**: Translates natural goals into structured, saveable milestones and associated routines.
+* **🔍 Smart Search**: Leverages Gemini to classify search queries and match them to exact Supabase records securely without hallucinating items.
+
+### Interactive Speech & Custom UI
+* **🎤 Voice Interaction**: Speech-to-text input using the browser-native Web Speech API. Supports auto-send preferences, voice state indicators, visual wave animations, and silence fallback sensors.
+* **🎨 Dynamic Role Themes**: Color palettes, border styles, responsive illustration vectors, and custom layouts that synchronize automatically:
+  * 👶 **Child**: Sky Blue & Yellow, bright playful rounded layout.
+  * 💼 **Professional**: Indigo & Emerald, sharp focused corporate layout.
+  * 🏡 **Homemaker**: Emerald & Amber, warm clean household layout.
+  * 👵 **Elder**: Royal Blue & Coral, enhanced contrast borders, and global font scale adjustments for readability.
+
+### Collaborative Sharing
+* **👪 Family Sharing**: Invite relatives by email to share care details. Incoming connections display actionable Accept/Decline responses. Toggle outgoing sharing filters (Routines, Medicines, Emergency, Goals) in real-time, allowing children or caregivers to monitor seniors safely.
 
 ---
 
 ## 🛠️ Tech Stack
 
-### Frontend
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
+### Frontend & UI
+* **Framework**: Next.js (App Router)
+* **Styling**: Tailwind CSS
+* **Animations**: Framer Motion
+* **Icons**: Lucide React
+* **Notifications**: React Hot Toast
 
-### Backend
-- Supabase
-- PostgreSQL
-- Supabase Authentication
-
-### Deployment
-- Vercel
-
-### Version Control
-- GitHub
+### Backend & AI
+* **Database**: PostgreSQL (Supabase)
+* **Authentication**: Supabase Auth
+* **AI Orchestration**: Google Gemini API
 
 ---
 
-## 🤖 AI Tools Used
+## ⚙️ Environment Variables
 
-This project was developed with assistance from AI tools including:
-
-- ChatGPT
-- Kiro IDE
-
-AI was used for:
-- Code generation
-- Debugging
-- UI improvements
-- Feature implementation
-- Deployment support
-
-Application AI Model
-- Google Gemini API – Powers the LifeGuide AI assistant for answering user queries and providing productivity guidance.
----
-
-## 📂 Project Structure
-
-```
-app/
-components/
-lib/
-types/
-public/
-middleware.ts
-```
-
----
-
-## ⚙️ Installation
-
-Clone the repository
-
-```bash
-git clone https://github.com/prajju661/ledger.git
-```
-
-Go to the project folder
-
-```bash
-cd ledger
-```
-
-Install dependencies
-
-```bash
-npm install
-```
-
-Create a `.env.local` file
+Create a `.env.local` file in the root directory:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+# Supabase API (Client-Side)
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+# Supabase Admin Key (Server-Side)
+SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-
+# Application Configuration
 NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
 
-Run the development server
-
-```bash
-npm run dev
-```
-
-Open
-
-```
-http://localhost:3000
+# AI Configuration
+GEMINI_API_KEY=AIzaSy...
 ```
 
 ---
 
-## 📸 Screenshots
+## 🚀 Installation & Local Running
 
-Add screenshots here:
+1. **Clone the Repository**:
+   ```bash
+   git clone https://github.com/prajju661/ledger.git
+   cd ledger
+   ```
 
-- Home Page----<img width="1917" height="965" alt="image" src="https://github.com/user-attachments/assets/495582e8-d8c8-42cc-b57b-c8afc5158222" />
+2. **Install Dependencies**:
+   ```bash
+   npm install
+   ```
 
-- Dashboard----<img width="1920" height="973" alt="image" src="https://github.com/user-attachments/assets/51080772-ed05-4590-b3d1-99d73df7f695" />
+3. **Database Migration**:
+   Apply SQL schemas located in `/supabase/` (e.g. `MIGRATION_ADD_FAMILY_SHARING.sql`) in your Supabase SQL Editor.
 
-- AI Chat----<img width="1918" height="967" alt="image" src="https://github.com/user-attachments/assets/edf6d758-65c5-46d5-bc51-497d936e7c84" />
+4. **Start Development Server**:
+   ```bash
+   npm run dev
+   ```
 
-- WhereDidItGo----<img width="1920" height="972" alt="image" src="https://github.com/user-attachments/assets/f5e32ced-3cec-49d6-9235-8b46f05c7570" />
-
-- Repeat----<img width="1920" height="972" alt="image" src="https://github.com/user-attachments/assets/3eed4c52-b02f-43bf-8437-c7e602e297f0" />
-
-- LifeLog----<img width="1920" height="971" alt="image" src="https://github.com/user-attachments/assets/4058fad6-2aea-4532-b8e7-cde85d6351e6" />
-
-- Settings----<img width="1920" height="966" alt="image" src="https://github.com/user-attachments/assets/20927fcf-70d4-4744-97a6-fc31074cbc91" />
-
-
----
-
-## 📖 How It Works
-
-1. Users create an account or log in.
-2. The dashboard displays an overview of user data.
-3. Users can:
-   - Manage important items
-   - Track routines
-   - Record activities
-   - Chat with the AI assistant
-4. All data is securely stored in Supabase.
+5. **Visit Application**:
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 🌐 Deployment
+## ☁️ Deployment Steps
 
-Frontend:
-- Vercel
+### Supabase Setup
+1. Create a new Supabase Project.
+2. Run database migrations to provision tables (`profiles`, `items`, `routines`, `goals`, `chats`, `family_connections`, `shared_permissions`).
+3. Enable Row Level Security (RLS) on all tables.
 
-Backend:
-- Supabase
-
-Database:
-- PostgreSQL
-
----
-
-## 👨‍💻 Author
-
-**Srisailam Prajvalitha**
-
----
-
-
+### Vercel Deployment
+1. Import the GitHub repository into Vercel.
+2. Link the repository to your Vercel project.
+3. Configure the environment variables inside Vercel Dashboard under Project Settings.
+4. Deploy the application. Vercel automatically builds compilation endpoints using App Router optimizations.

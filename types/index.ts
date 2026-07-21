@@ -13,6 +13,12 @@ export interface Profile {
   user_type?: UserType | null
   created_at: string
   updated_at: string
+  blood_group?: string | null
+  doctor_name?: string | null
+  doctor_phone?: string | null
+  emergency_contact_name?: string | null
+  emergency_contact_phone?: string | null
+  medical_notes?: string | null
 }
 
 // ─── WhereDidItGo ─────────────────────────────────────────────────────────────
@@ -175,4 +181,34 @@ export interface GoalPlan {
     notes?: string
   }>
 }
+
+export interface ChildHomework {
+  id: string
+  user_id: string
+  subject: string
+  title: string
+  description?: string | null
+  due_date: string
+  priority: 'low' | 'medium' | 'high'
+  status: 'pending' | 'completed'
+  created_at: string
+  updated_at: string
+}
+
+export interface HomeworkState {
+  homework: ChildHomework[]
+  loading: boolean
+  error: string | null
+  fetchHomework: () => Promise<void>
+  addHomework: (data: {
+    subject: string
+    title: string
+    description?: string | null
+    due_date: string
+    priority: 'low' | 'medium' | 'high'
+  }) => Promise<boolean>
+  updateHomework: (id: string, updates: Partial<ChildHomework>) => Promise<boolean>
+  deleteHomework: (id: string) => Promise<boolean>
+}
+
 

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { generateGoalPlan } from '@/lib/ai/goalPlanner'
+import { buildAIContext } from '@/lib/ai/contextBuilder'
 import type { Goal, UserType } from '@/types'
 
 // ─── POST /api/goals — create a new goal or generate plan ─────────────────────
@@ -17,16 +18,26 @@ export async function POST(request: NextRequest) {
     const isPlanRequest = searchParams.get('plan') === 'true'
 
     if (isPlanRequest) {
-      const body = await request.json() as { goalText?: string; category?: string; userType?: string }
+      const body = await request.json() as { goalText?: string; category?: string }
       const goalText = body.goalText?.toString().trim()
       const category = body.category?.toString().trim() || ''
-      const userType = (body.userType || 'professional') as UserType
 
       if (!goalText) {
         return NextResponse.json({ data: null, error: 'Goal description is required.' }, { status: 400 })
       }
 
-      const plan = await generateGoalPlan(goalText, category, userType)
+      // Fetch profile to get user_type automatically
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('user_type')
+        .eq('id', user.id)
+        .maybeSingle()
+      
+      const dbUserType = profile?.user_type
+      const userType = (dbUserType === 'student' ? 'child' : dbUserType === 'senior' ? 'elder' : (dbUserType ?? 'professional')) as UserType
+
+      const contextStr = await buildAIContext(user.id)
+      const plan = await generateGoalPlan(goalText, category, userType, contextStr)
       return NextResponse.json({ data: { plan }, error: null })
     }
 

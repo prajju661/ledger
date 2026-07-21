@@ -1,10 +1,10 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { User, Shield, BarChart2, AlertTriangle } from 'lucide-react'
+import { User, Shield, BarChart2, AlertTriangle, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-export type SettingsTab = 'profile' | 'security' | 'usage' | 'danger'
+export type SettingsTab = 'profile' | 'family' | 'security' | 'usage' | 'danger'
 
 interface Tab {
   id: SettingsTab
@@ -14,6 +14,7 @@ interface Tab {
 
 const TABS: Tab[] = [
   { id: 'profile',  label: 'Profile',    icon: <User size={16} /> },
+  { id: 'family',   label: 'Family Sharing', icon: <Users size={16} /> },
   { id: 'security', label: 'Security',   icon: <Shield size={16} /> },
   { id: 'usage',    label: 'Usage',      icon: <BarChart2 size={16} /> },
   { id: 'danger',   label: 'Danger Zone', icon: <AlertTriangle size={16} /> },

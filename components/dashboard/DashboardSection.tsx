@@ -2,7 +2,7 @@
 
 import { WidgetRenderer } from './WidgetRenderer'
 import type { DashboardSectionConfig } from './dashboardConfig'
-import type { Routine, ActivityLog, UserType } from '@/types'
+import type { Routine, ActivityLog, UserType, Profile, HomeworkState } from '@/types'
 
 interface DashboardSectionProps {
   section: DashboardSectionConfig
@@ -18,6 +18,9 @@ interface DashboardSectionProps {
   userType?: UserType | null
   onRoutineAdded?: (routine: Routine) => void
   onLogAdded?: (log: ActivityLog) => void
+  profile?: Profile | null
+  todayMedicines?: Routine[]
+  homeworkState?: HomeworkState
 }
 
 export function DashboardSection({
@@ -29,6 +32,9 @@ export function DashboardSection({
   userType,
   onRoutineAdded,
   onLogAdded,
+  profile,
+  todayMedicines,
+  homeworkState,
 }: DashboardSectionProps) {
   const renderWidgets = () => {
     switch (section.layout) {
@@ -46,6 +52,9 @@ export function DashboardSection({
                 userType={userType}
                 onRoutineAdded={onRoutineAdded}
                 onLogAdded={onLogAdded}
+                profile={profile}
+                todayMedicines={todayMedicines}
+                homeworkState={homeworkState}
               />
             ))}
           </div>
@@ -65,6 +74,9 @@ export function DashboardSection({
                 userType={userType}
                 onRoutineAdded={onRoutineAdded}
                 onLogAdded={onLogAdded}
+                profile={profile}
+                todayMedicines={todayMedicines}
+                homeworkState={homeworkState}
               />
             ))}
           </div>
@@ -85,6 +97,9 @@ export function DashboardSection({
                 userType={userType}
                 onRoutineAdded={onRoutineAdded}
                 onLogAdded={onLogAdded}
+                profile={profile}
+                todayMedicines={todayMedicines}
+                homeworkState={homeworkState}
               />
             ))}
           </div>

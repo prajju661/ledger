@@ -21,7 +21,7 @@ export default async function AiChatPage({
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('name, avatar_url')
+    .select('name, avatar_url, user_type')
     .eq('id', user.id)
     .single()
 
@@ -55,10 +55,18 @@ export default async function AiChatPage({
   const initialMessage = params.message ?? null
   const userName = profile?.name ?? user.email?.split('@')[0] ?? 'User'
 
+  const dbUserType = profile?.user_type
+  const userType = (dbUserType === 'student'
+    ? 'child'
+    : dbUserType === 'senior'
+    ? 'elder'
+    : (dbUserType ?? 'professional')) as 'child' | 'professional' | 'homemaker' | 'elder'
+
   return (
     <AiChatPageClient
       sessions={sessions}
       userName={userName}
+      userType={userType}
       initialMessage={initialMessage}
     />
   )

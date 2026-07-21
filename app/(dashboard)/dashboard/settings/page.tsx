@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { PageTransition } from '@/components/layout/PageTransition'
 import { SettingsPageClient } from '@/components/settings/SettingsPageClient'
-import type { Profile } from '@/types'
+import type { Profile, UserType } from '@/types'
 import type { ProfileStats } from '@/app/api/profile/stats/route'
 
 export const metadata = {
@@ -69,14 +69,23 @@ export default async function SettingsPage() {
       ).size
     : 0
 
-  const profile: Profile =
-    profileRes.data ?? {
-      id: user.id,
-      name: user.email?.split('@')[0] ?? 'User',
-      avatar_url: null,
-      created_at: user.created_at,
-      updated_at: user.created_at,
-    }
+  const rawProfile = profileRes.data
+  const profile: Profile = rawProfile
+    ? {
+        ...rawProfile,
+        user_type: (rawProfile.user_type === 'student'
+          ? 'child'
+          : rawProfile.user_type === 'senior'
+          ? 'elder'
+          : rawProfile.user_type) as UserType,
+      }
+    : {
+        id: user.id,
+        name: user.email?.split('@')[0] ?? 'User',
+        avatar_url: null,
+        created_at: user.created_at,
+        updated_at: user.created_at,
+      }
 
   const createdAt = new Date(profile.created_at)
 

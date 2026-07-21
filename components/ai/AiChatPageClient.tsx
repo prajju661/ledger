@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react'
 import { PageTransition } from '@/components/layout/PageTransition'
 import { ChatSidebar } from './ChatSidebar'
 import { ChatArea }    from './ChatArea'
+import type { UserType } from '@/types'
 
 interface SessionPreview {
   session_id: string
@@ -14,12 +15,14 @@ interface SessionPreview {
 interface AiChatPageClientProps {
   sessions:        SessionPreview[]
   userName:        string
+  userType:        UserType
   initialMessage?: string | null
 }
 
 export function AiChatPageClient({
   sessions: initialSessions,
   userName,
+  userType,
   initialMessage,
 }: AiChatPageClientProps) {
   const [sessions,          setSessions]          = useState(initialSessions)
@@ -64,6 +67,7 @@ export function AiChatPageClient({
       <ChatArea
         key={chatKey}
         userName={userName}
+        userType={userType}
         initialSessionId={selectedSessionId}
         initialMessage={initialMessage}
         onSessionCreated={handleSessionCreated}
