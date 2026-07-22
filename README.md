@@ -1,117 +1,428 @@
 # 🧠 LifeLedger AI
 
-An intelligent, AI-powered personal life management application designed to organize daily life, track items, manage routines, schedule activities, and coordinate with family members—all customized to specific user roles and backed by a unified personal assistant.
+> **Talk to your life. Or tap to manage it.**
+
+LifeLedger AI is an intelligent AI-powered personal life management platform that helps users organize daily life, manage routines, track important items, plan goals, collaborate with family members, and receive personalized AI assistance.
+
+Built using **Next.js**, **Supabase**, and **Google Gemini AI**, the platform provides a role-based experience for **Children**, **Professionals**, **Homemakers**, and **Elders**, making life management simpler and smarter.
 
 ---
 
-## 📌 Features
+# 🌐 Live Demo
 
-### Core Management
-* **🔐 Secure Auth**: Built on Supabase Authentication with protected, role-based dashboards.
-* **👤 Dynamic Dashboard**: Auto-organizes sections, metrics, and panels tailored to user profiles.
-* **📦 WhereDidItGo**: Track locations and storage of critical objects.
-* **🔄 Repeat (Routines)**: Manage recurring daily, weekly, and custom tasks.
-* **📝 LifeLog**: Log completed activities with timestamps and searchable records.
-
-### Unified AI Assistant Upgrade
-* **🧠 Unified AI Assistant**: The assistant queries the user's complete context in parallel (active routines, pending tasks, goals, activity logs, elder metrics, and family connections) before replying, offering hyper-personalized, context-aware answers.
-* **⚡ AI Quick Actions**: One-click custom prompts targeting specific schedule plans.
-* **📅 Plan My Day**: Generates a complete daily plan detailing Morning, Afternoon, Evening, Priorities, and breaks based on real due tasks.
-* **💡 AI Summary Card**: Dynamic, 2-4 sentence personalized greetings, priorities, alerts, and motivational recommendations on dashboard mount.
-* **🎯 AI Goal Planner**: Translates natural goals into structured, saveable milestones and associated routines.
-* **🔍 Smart Search**: Leverages Gemini to classify search queries and match them to exact Supabase records securely without hallucinating items.
-
-### Interactive Speech & Custom UI
-* **🎤 Voice Interaction**: Speech-to-text input using the browser-native Web Speech API. Supports auto-send preferences, voice state indicators, visual wave animations, and silence fallback sensors.
-* **🎨 Dynamic Role Themes**: Color palettes, border styles, responsive illustration vectors, and custom layouts that synchronize automatically:
-  * 👶 **Child**: Sky Blue & Yellow, bright playful rounded layout.
-  * 💼 **Professional**: Indigo & Emerald, sharp focused corporate layout.
-  * 🏡 **Homemaker**: Emerald & Amber, warm clean household layout.
-  * 👵 **Elder**: Royal Blue & Coral, enhanced contrast borders, and global font scale adjustments for readability.
-
-### Collaborative Sharing & Notifications
-* **👪 Family Sharing**: Invite relatives by email to share care details. Incoming connections display actionable Accept/Decline responses. Toggle outgoing sharing filters (Routines, Medicines, Emergency, Goals) in real-time, allowing children or caregivers to monitor seniors safely.
-* **🔔 Real Browser Notifications**: Native browser permission requests and settings toggles for routines, homework, goals, medications, meetings, shopping, meals, and emergency contact configurations. Runs on background service worker client scheduling triggers, with hot-toast fallbacks if unsupported.
+🔗 **Live Application:**  
+https://lifeledger-ai.vercel.app
 
 ---
 
-## 🛠️ Tech Stack
+# 📸 Screenshots
 
-### Frontend & UI
-* **Framework**: Next.js (App Router)
-* **Styling**: Tailwind CSS
-* **Animations**: Framer Motion
-* **Icons**: Lucide React
-* **Notifications**: React Hot Toast
+| Login | Dashboard |
+|--------|-----------|
+<img width="1920" height="966" alt="image" src="https://github.com/user-attachments/assets/0cb0bce6-4582-4f45-a064-b981a63bd3a3" />
 
-### Backend & AI
-* **Database**: PostgreSQL (Supabase)
-* **Authentication**: Supabase Auth
-* **AI Orchestration**: Google Gemini API
+| Home maker dashboard | Child Dashboard |
+|---------|-----------------|
+| <img width="1920" height="917" alt="image" src="https://github.com/user-attachments/assets/fcefe0c9-12d5-4bd0-a4a5-17b81deb08c8" /> |
+ | <img width="1920" height="914" alt="image" src="https://github.com/user-attachments/assets/dcfd45d7-f4e3-4e0a-815d-456e2e38de96" /> |
+
+| Professional Dashboard | Elder Dashboard |
+|-------------------------|-----------------|
+| <img width="1918" height="914" alt="image" src="https://github.com/user-attachments/assets/25de4360-1618-4f0e-93c9-99ebf43ea37e" /> |
+ |<img width="1920" height="967" alt="image" src="https://github.com/user-attachments/assets/0c813a42-10f8-4b02-be3f-12dae1da8b35" /> |
 
 ---
 
-## ⚙️ Environment Variables
+# ✨ Features
 
-Create a `.env.local` file in the root directory:
+## 🔐 Authentication
 
-```env
-# Supabase API (Client-Side)
-NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+- Secure Email & Password Login
+- Google Sign-In
+- Supabase Authentication
+- Protected Routes
+- User Profile Management
 
-# Supabase Admin Key (Server-Side)
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+---
 
-# Application Configuration
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+## 👤 Role-Based Dashboards
 
-# AI Configuration
-GEMINI_API_KEY=AIzaSy...
+LifeLedger AI automatically customizes the interface based on the selected user type.
+
+### 👶 Child
+
+- Homework Tracker
+- Study Progress
+- Achievements
+- AI Study Tips
+- Goal Planner
+
+---
+
+### 💼 Professional
+
+- Work Tasks
+- Meeting Management
+- Productivity Tracker
+- AI Schedule Planning
+
+---
+
+### 🏡 Homemaker
+
+- Shopping Lists
+- Meal Planner
+- Household Budget
+- AI Household Suggestions
+
+---
+
+### 👵 Elder
+
+- Medication Tracker
+- Health Metrics
+- Emergency Mode
+- AI Health Recommendations
+
+---
+
+# 🤖 AI Features
+
+## 🧠 Unified AI Assistant
+
+Provides personalized responses using:
+
+- Goals
+- Tasks
+- Routines
+- Life Logs
+- Family Sharing
+- User Role
+- Health Information
+- Activity History
+
+---
+
+## 📅 AI Day Planner
+
+Generates a structured schedule including:
+
+- 🌅 Morning
+- ☀️ Afternoon
+- 🌇 Evening
+- ⭐ Priorities
+- ☕ Breaks
+- 💡 Recommendations
+
+---
+
+## 🎯 AI Goal Planner
+
+Converts natural language goals into:
+
+- Milestones
+- Tasks
+- Deadlines
+- Progress Tracking
+
+---
+
+## 💬 AI Quick Actions
+
+One-click AI actions like:
+
+- Plan My Day
+- Weekly Summary
+- Productivity Review
+- Goal Suggestions
+
+---
+
+## 🔍 Smart Search
+
+Search naturally using AI.
+
+Example:
+
+> "Where is my passport?"
+
+The AI intelligently searches stored items and provides accurate results.
+
+---
+
+## 🎤 Voice Interaction
+
+Supports browser speech recognition.
+
+Features:
+
+- Voice Input
+- Speech-to-Text
+- Auto Send
+- Voice Status Indicator
+
+Supported Browsers:
+
+- ✅ Chrome
+- ✅ Edge
+- ✅ Brave
+
+---
+
+# 📦 Core Features
+
+## 📍 WhereDidItGo
+
+Store and retrieve important item locations.
+
+Examples:
+
+- Passport
+- Documents
+- Keys
+- Certificates
+
+---
+
+## 🔁 Smart Routines
+
+Create:
+
+- Daily
+- Weekly
+- Monthly
+- Custom routines
+
+---
+
+## 📝 LifeLog
+
+Maintain a searchable history of:
+
+- Completed tasks
+- Activities
+- Important events
+
+---
+
+## 👨‍👩‍👧 Family Sharing
+
+Invite family members.
+
+Share:
+
+- Goals
+- Routines
+- Emergency Contacts
+- Medication Details
+
+Accept or decline invitations securely.
+
+---
+
+## 🚨 Emergency Mode
+
+Special interface for elder users.
+
+Includes:
+
+- Emergency Contacts
+- Medical Information
+- Medication Schedule
+- Health Tracking
+
+---
+
+## 🔔 Browser Notifications
+
+Receive reminders for:
+
+- Goals
+- Meetings
+- Homework
+- Medicines
+- Shopping
+- Meals
+- Daily Routines
+
+---
+
+# 🎨 Dynamic Themes
+
+Each role has its own visual experience.
+
+| Role | Theme |
+|------|------|
+| 👶 Child | Blue & Yellow |
+| 💼 Professional | Indigo & Emerald |
+| 🏡 Homemaker | Green & Amber |
+| 👵 Elder | Royal Blue & Coral |
+
+---
+
+# 🛠 Tech Stack
+
+## Frontend
+
+- Next.js (App Router)
+- React
+- TypeScript
+- Tailwind CSS
+- Framer Motion
+
+---
+
+## Backend
+
+- Supabase
+- PostgreSQL
+- Row Level Security (RLS)
+
+---
+
+## Authentication
+
+- Supabase Auth
+- Google OAuth
+
+---
+
+## AI
+
+- Google Gemini API
+
+---
+
+## Notifications
+
+- React Hot Toast
+- Browser Notification API
+- Service Worker
+
+---
+
+## Deployment
+
+- Vercel
+- Supabase
+
+---
+
+# 🏗 Project Architecture
+
+```
+                    User
+                      │
+                      ▼
+              Next.js Frontend
+                      │
+      ┌───────────────┴───────────────┐
+      ▼                               ▼
+ Google Gemini API            Supabase Backend
+                                      │
+                 ┌────────────────────┼───────────────────┐
+                 ▼                    ▼                   ▼
+          Authentication         PostgreSQL            Storage
 ```
 
 ---
 
-## 🚀 Installation & Local Running
+# ⚙ Environment Variables
 
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/prajju661/ledger.git
-   cd ledger
-   ```
+Create a `.env.local` file.
 
-2. **Install Dependencies**:
-   ```bash
-   npm install
-   ```
+```env
+NEXT_PUBLIC_SUPABASE_URL=YOUR_SUPABASE_URL
 
-3. **Database Migration**:
-   Apply SQL schemas located in `/supabase/` inside your Supabase SQL Editor in the following order to properly establish tables, indexes, and triggers:
-   * `MIGRATION_ADD_FAMILY_SHARING.sql` (Initial core structures)
-   * `MIGRATION_ADD_PROFESSIONAL_DASHBOARD.sql` (Work tasks & meetings schema triggers)
-   * `MIGRATION_ADD_HOMEMAKER_DASHBOARD.sql` (Shopping lists, meal plans, household transactions)
-   * `MIGRATION_ADD_ELDER_DASHBOARD.sql` (Medications tracking checklists & health vitals logs)
-   * `MIGRATION_ADD_NOTIFICATION_SETTINGS.sql` (Per-user browser push notification toggles)
+NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
 
-4. **Start Development Server**:
-   ```bash
-   npm run dev
-   ```
+SUPABASE_SERVICE_ROLE_KEY=YOUR_SUPABASE_SERVICE_ROLE_KEY
 
-5. **Visit Application**:
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+```
 
 ---
 
-## ☁️ Deployment Steps
+# 🚀 Installation
 
-### Supabase Setup
-1. Create a new Supabase Project.
-2. Run database migrations to provision tables (`profiles`, `items`, `routines`, `goals`, `chats`, `family_connections`, `shared_permissions`).
-3. Enable Row Level Security (RLS) on all tables.
+Clone the repository.
 
-### Vercel Deployment
-1. Import the GitHub repository into Vercel.
-2. Link the repository to your Vercel project.
-3. Configure the environment variables inside Vercel Dashboard under Project Settings.
-4. Deploy the application. Vercel automatically builds compilation endpoints using App Router optimizations.
+```bash
+git clone https://github.com/prajju661/ledger.git
+```
+
+Go to the project.
+
+```bash
+cd ledger
+```
+
+Install dependencies.
+
+```bash
+npm install
+```
+
+Create `.env.local` and configure environment variables.
+
+Run all SQL migration files located inside the `supabase/` folder using the Supabase SQL Editor.
+
+Start the development server.
+
+```bash
+npm run dev
+```
+
+Visit
+
+```
+http://localhost:3000
+```
+
+---
+
+# ☁ Deployment
+
+## Supabase
+
+- Create a Supabase project.
+- Run all SQL migration files.
+- Enable Row Level Security (RLS).
+- Configure Authentication providers.
+
+---
+
+## Vercel
+
+- Import the GitHub repository.
+- Configure environment variables.
+- Deploy the project.
+
+---
+
+# 🚀 Future Enhancements
+
+- 📱 Mobile App
+- 📅 Google Calendar Integration
+- ⌚ Smart Watch Support
+- 📊 Advanced AI Analytics
+- 🌍 Multi-language Support
+- 📍 GPS Location Support
+- 🔥 Firebase Push Notifications
+- 📄 AI-generated Reports
+- 📈 Productivity Insights
+- 📴 Offline Mode (PWA)
+
+---
+
+# 📄 License
+
+This project is intended for educational, learning, and portfolio purposes.
+
+---
+
+# 👩‍💻 Developer
+
+**Srisailam Prajvalitha**
