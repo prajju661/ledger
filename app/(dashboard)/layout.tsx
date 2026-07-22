@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { DashboardShell } from './DashboardShell'
+import { NotificationProvider } from '@/components/providers/NotificationProvider'
 
 /**
  * Server component — fetches the authenticated user and passes profile
@@ -48,5 +49,9 @@ export default async function DashboardLayout({
     updated_at: profile.updated_at,
   }
 
-  return <DashboardShell user={resolvedProfile}>{children}</DashboardShell>
+  return (
+    <NotificationProvider>
+      <DashboardShell user={resolvedProfile}>{children}</DashboardShell>
+    </NotificationProvider>
+  )
 }

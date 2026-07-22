@@ -29,8 +29,9 @@ An intelligent, AI-powered personal life management application designed to orga
   * 🏡 **Homemaker**: Emerald & Amber, warm clean household layout.
   * 👵 **Elder**: Royal Blue & Coral, enhanced contrast borders, and global font scale adjustments for readability.
 
-### Collaborative Sharing
+### Collaborative Sharing & Notifications
 * **👪 Family Sharing**: Invite relatives by email to share care details. Incoming connections display actionable Accept/Decline responses. Toggle outgoing sharing filters (Routines, Medicines, Emergency, Goals) in real-time, allowing children or caregivers to monitor seniors safely.
+* **🔔 Real Browser Notifications**: Native browser permission requests and settings toggles for routines, homework, goals, medications, meetings, shopping, meals, and emergency contact configurations. Runs on background service worker client scheduling triggers, with hot-toast fallbacks if unsupported.
 
 ---
 
@@ -85,7 +86,12 @@ GEMINI_API_KEY=AIzaSy...
    ```
 
 3. **Database Migration**:
-   Apply SQL schemas located in `/supabase/` (e.g. `MIGRATION_ADD_FAMILY_SHARING.sql`) in your Supabase SQL Editor.
+   Apply SQL schemas located in `/supabase/` inside your Supabase SQL Editor in the following order to properly establish tables, indexes, and triggers:
+   * `MIGRATION_ADD_FAMILY_SHARING.sql` (Initial core structures)
+   * `MIGRATION_ADD_PROFESSIONAL_DASHBOARD.sql` (Work tasks & meetings schema triggers)
+   * `MIGRATION_ADD_HOMEMAKER_DASHBOARD.sql` (Shopping lists, meal plans, household transactions)
+   * `MIGRATION_ADD_ELDER_DASHBOARD.sql` (Medications tracking checklists & health vitals logs)
+   * `MIGRATION_ADD_NOTIFICATION_SETTINGS.sql` (Per-user browser push notification toggles)
 
 4. **Start Development Server**:
    ```bash

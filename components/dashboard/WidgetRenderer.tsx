@@ -25,6 +25,14 @@ import { EmergencyCard } from '../emergency/EmergencyCard'
 import { HomeworkTrackerWidget } from './child/HomeworkTrackerWidget'
 import { StudyProgressWidget } from './child/StudyProgressWidget'
 import { AchievementsWidget } from './child/AchievementsWidget'
+import { ProfessionalTasksWidget } from './professional/ProfessionalTasksWidget'
+import { ProfessionalMeetingsWidget } from './professional/ProfessionalMeetingsWidget'
+import { ProfessionalProductivityWidget } from './professional/ProfessionalProductivityWidget'
+import { ShoppingListsWidget } from './homemaker/ShoppingListsWidget'
+import { MealPlannerWidget } from './homemaker/MealPlannerWidget'
+import { HouseholdBudgetWidget } from './homemaker/HouseholdBudgetWidget'
+import { ElderMedicationsWidget } from './elder/ElderMedicationsWidget'
+import { ElderHealthMetricsWidget } from './elder/ElderHealthMetricsWidget'
 import type { WidgetConfig } from './dashboardConfig'
 import type { Routine, ActivityLog, UserType, Profile, HomeworkState } from '@/types'
 
@@ -140,6 +148,39 @@ export function WidgetRenderer({
               loading={loading}
             />
           )
+        }
+      }
+
+      if (userType === 'professional') {
+        if (widget.id === 'tasks') {
+          return <ProfessionalTasksWidget />
+        }
+        if (widget.id === 'meetings') {
+          return <ProfessionalMeetingsWidget />
+        }
+        if (widget.id === 'productivity') {
+          return <ProfessionalProductivityWidget />
+        }
+      }
+
+      if (userType === 'homemaker') {
+        if (widget.id === 'shopping') {
+          return <ShoppingListsWidget />
+        }
+        if (widget.id === 'meals') {
+          return <MealPlannerWidget />
+        }
+        if (widget.id === 'budget') {
+          return <HouseholdBudgetWidget />
+        }
+      }
+
+      if (userType === 'elder') {
+        if (widget.id === 'medicine') {
+          return <ElderMedicationsWidget />
+        }
+        if (widget.id === 'health') {
+          return <ElderHealthMetricsWidget />
         }
       }
 

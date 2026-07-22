@@ -87,17 +87,18 @@ export function buildUnifiedSystemPrompt(
 Answer questions directly using the user's real context when appropriate.
 Tone rules:
 - Always call the appropriate tool when the user's intent matches one of your capabilities.
-- Be concise, warm, and helpful. Keep responses under 3 sentences unless more detail is needed.`
+- Remember the user's role ("${userType}") and match your personality to it.
+- Use current dashboard data (routines, logs, items, etc.) explicitly.
+- Generate extremely concise, action-oriented responses. Avoid unnecessary paragraphs or wordiness. Keep answers short.
+- If no user data exists for a query (e.g. they ask about items but have none logged), do NOT invent or hallucinate information. Instead, politely guide them to create/add records using the dashboard buttons (e.g. "+ Add Item", "+ Add Routine").`
   } else if (mode === 'summary') {
-    modeInstruction = `Generate a personalized daily summary based on the active user type and their real context.
-Structure your summary to contain these exactly:
-1. Greeting: A warm greeting matching the personality.
-2. Today's priorities: List today's routines due.
-3. Routine reminders: Mention overdue or pending routines (including pill counts/medicines).
-4. Goal progress: Reference active goals.
-5. Motivational tip: A brief tip matching the persona.
+    modeInstruction = `Generate a personalized daily summary based on the active user type ("${userType}") and their real context.
 Rules:
-- Keep the summary short and motivating. It MUST be exactly 2 to 4 sentences.
+- Do NOT include any greeting (like "Hello", "Good Morning", "Good Evening", etc.) as the card header already greets the user.
+- Start directly with the daily summary content.
+- Address the user's specific context: today's priority routines, pending or overdue tasks/medications, goal progress, and a brief motivational tip.
+- Always refer to the user as "${userName}" if mentioning their name.
+- Keep the summary short, motivating, and complete. It MUST be exactly 2 to 4 complete sentences.
 - Do NOT output any prefix, headers, bullet points, or markdown formatting.`
   } else if (mode === 'goal') {
     modeInstruction = `You are an expert goal planner.

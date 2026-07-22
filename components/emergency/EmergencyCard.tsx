@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { Pill, User, Heart, AlertOctagon, ChevronRight } from 'lucide-react'
+import { Pill, User, Heart, AlertOctagon, ChevronRight, Phone, Plus } from 'lucide-react'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -18,12 +18,25 @@ export function EmergencyCard({ profile, todayMedicines }: EmergencyCardProps) {
   const bloodGroup = profile?.blood_group || 'Unknown'
   const doctorName = profile?.doctor_name || 'Not Configured'
   const doctorPhone = profile?.doctor_phone || ''
-  const contactName = profile?.emergency_contact_name || 'Not Configured'
+  const contactName = profile?.emergency_contact_name || ''
   const contactPhone = profile?.emergency_contact_phone || ''
+  const medicalNotes = profile?.medical_notes || ''
+
+  const hasContact = !!contactPhone && !!contactName && contactName !== 'Not Configured' && contactName !== 'No Contact Configured'
 
   const handleAccessEmergencyMode = (e: React.MouseEvent) => {
     e.stopPropagation()
     router.push('/dashboard/emergency')
+  }
+
+  const handleAddContactClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    router.push('/dashboard/settings')
+  }
+
+  const handleCallClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    window.location.href = `tel:${contactPhone}`
   }
 
   return (
@@ -37,7 +50,7 @@ export function EmergencyCard({ profile, todayMedicines }: EmergencyCardProps) {
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-2 w-2 rounded-full bg-error animate-pulse" />
+            <span className="flex h-2.5 w-2.5 rounded-full bg-error animate-pulse" />
             <h3 className="text-sm font-bold text-text-primary uppercase tracking-wider">
               Emergency Widget
             </h3>
@@ -62,7 +75,58 @@ export function EmergencyCard({ profile, todayMedicines }: EmergencyCardProps) {
         </div>
 
         {/* Medical & Contact Summaries */}
-        <div className="space-y-3.5 mb-5 text-sm">
+        <div className="space-y-4 mb-5 text-sm">
+          {/* Emergency Contact */}
+          <div>
+            <div className="flex items-center gap-1.5 text-text-secondary font-semibold mb-1 text-xs uppercase tracking-wider">
+              <User size={14} className="text-cyan-500" />
+              <span>📞 Emergency Contact</span>
+            </div>
+            <div className="pl-5">
+              {hasContact ? (
+                <div className="space-y-2">
+                  <div>
+                    <p className="font-bold text-text-primary truncate">{contactName}</p>
+                    <p className="text-xs text-text-secondary font-mono font-bold">{contactPhone}</p>
+                  </div>
+                  <Button
+                    onClick={handleCallClick}
+                    size="sm"
+                    className="rounded-xl flex items-center gap-1.5 text-xs font-black py-1.5 px-3 bg-cyan-500 hover:bg-cyan-600 text-white shadow-md border-cyan-400/20"
+                  >
+                    <Phone size={12} /> Call Contact
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <p className="text-xs text-red-400 font-bold italic">
+                    No emergency contact configured.
+                  </p>
+                  <Button
+                    onClick={handleAddContactClick}
+                    size="sm"
+                    className="rounded-xl flex items-center gap-1 text-[11px] font-bold py-1.5 px-3 bg-white/10 hover:bg-white/20 text-white border border-white/10"
+                  >
+                    <Plus size={12} /> Add Emergency Contact
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Emergency Notes */}
+          {medicalNotes && (
+            <div>
+              <div className="flex items-center gap-1.5 text-text-secondary font-semibold mb-1 text-xs uppercase tracking-wider">
+                <AlertOctagon size={14} className="text-amber-500" />
+                <span>📝 Emergency Medical Notes</span>
+              </div>
+              <p className="pl-5 text-xs text-text-secondary line-clamp-2 italic">
+                "{medicalNotes}"
+              </p>
+            </div>
+          )}
+
           {/* Today's Medicines */}
           <div>
             <div className="flex items-center gap-1.5 text-text-secondary font-semibold mb-1 text-xs uppercase tracking-wider">
@@ -71,14 +135,14 @@ export function EmergencyCard({ profile, todayMedicines }: EmergencyCardProps) {
             </div>
             {todayMedicines.length > 0 ? (
               <ul className="pl-5 list-disc space-y-1 text-text-primary">
-                {todayMedicines.slice(0, 3).map((med) => (
-                  <li key={med.id} className="truncate font-medium">
-                    {med.title} {med.reminder_time ? `(${med.reminder_time})` : ''}
+                {todayMedicines.slice(0, 2).map((med) => (
+                  <li key={med.id} className="truncate font-medium text-xs">
+                    {med.title} {med.reminder_time ? `(${med.reminder_time.slice(0, 5)})` : ''}
                   </li>
                 ))}
-                {todayMedicines.length > 3 && (
+                {todayMedicines.length > 2 && (
                   <li className="text-xs text-text-secondary italic list-none mt-0.5">
-                    + {todayMedicines.length - 3} more medicines. Click to view all.
+                    + {todayMedicines.length - 2} more medicines.
                   </li>
                 )}
               </ul>
@@ -89,20 +153,6 @@ export function EmergencyCard({ profile, todayMedicines }: EmergencyCardProps) {
             )}
           </div>
 
-          {/* Emergency Contact */}
-          <div>
-            <div className="flex items-center gap-1.5 text-text-secondary font-semibold mb-1 text-xs uppercase tracking-wider">
-              <User size={14} className="text-cyan-500" />
-              <span>📞 Emergency Contact</span>
-            </div>
-            <div className="pl-5">
-              <p className="font-medium text-text-primary truncate">{contactName}</p>
-              {contactPhone && (
-                <p className="text-xs text-text-secondary font-mono">{contactPhone}</p>
-              )}
-            </div>
-          </div>
-
           {/* Doctor Info */}
           <div>
             <div className="flex items-center gap-1.5 text-text-secondary font-semibold mb-1 text-xs uppercase tracking-wider">
@@ -110,9 +160,9 @@ export function EmergencyCard({ profile, todayMedicines }: EmergencyCardProps) {
               <span>🏥 Doctor Information</span>
             </div>
             <div className="pl-5">
-              <p className="font-medium text-text-primary truncate">{doctorName}</p>
+              <p className="font-bold text-text-primary truncate">{doctorName}</p>
               {doctorPhone && (
-                <p className="text-xs text-text-secondary font-mono">{doctorPhone}</p>
+                <p className="text-xs text-text-secondary font-mono font-bold">{doctorPhone}</p>
               )}
             </div>
           </div>

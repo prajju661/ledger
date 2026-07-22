@@ -134,7 +134,7 @@ export function HomeworkTrackerWidget({
         {totalCount === 0 ? (
           <div className="py-8 flex flex-col items-center justify-center text-center border border-dashed border-white/10 rounded-2xl bg-white/[0.01]">
             <AlertCircle size={32} className="text-text-muted mb-2 animate-bounce" />
-            <p className="text-sm font-semibold text-text-secondary">No homework added yet.</p>
+            <p className="text-sm font-semibold text-text-secondary">No homework yet.</p>
             <p className="text-xs text-text-muted mt-1 max-w-[200px]">
               Tap the button above to log your first school task!
             </p>
