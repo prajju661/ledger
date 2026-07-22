@@ -17,19 +17,17 @@ https://lifeledger-ai.vercel.app
 
 # 📸 Screenshots
 
-| Login | Dashboard |
+| Login Dashboard |
 |--------|-----------|
 <img width="1920" height="966" alt="image" src="https://github.com/user-attachments/assets/0cb0bce6-4582-4f45-a064-b981a63bd3a3" />
 
 | Home maker dashboard | Child Dashboard |
 |---------|-----------------|
-| <img width="1920" height="917" alt="image" src="https://github.com/user-attachments/assets/fcefe0c9-12d5-4bd0-a4a5-17b81deb08c8" /> |
- | <img width="1920" height="914" alt="image" src="https://github.com/user-attachments/assets/dcfd45d7-f4e3-4e0a-815d-456e2e38de96" /> |
+| <img width="1920" height="917" alt="image" src="https://github.com/user-attachments/assets/fcefe0c9-12d5-4bd0-a4a5-17b81deb08c8" /> | <img width="1920" height="914" alt="image" src="https://github.com/user-attachments/assets/dcfd45d7-f4e3-4e0a-815d-456e2e38de96" /> |
 
 | Professional Dashboard | Elder Dashboard |
 |-------------------------|-----------------|
-| <img width="1918" height="914" alt="image" src="https://github.com/user-attachments/assets/25de4360-1618-4f0e-93c9-99ebf43ea37e" /> |
- |<img width="1920" height="967" alt="image" src="https://github.com/user-attachments/assets/0c813a42-10f8-4b02-be3f-12dae1da8b35" /> |
+| <img width="1918" height="914" alt="image" src="https://github.com/user-attachments/assets/25de4360-1618-4f0e-93c9-99ebf43ea37e" />|<img width="1920" height="967" alt="image" src="https://github.com/user-attachments/assets/0c813a42-10f8-4b02-be3f-12dae1da8b35" /> |
 
 ---
 
