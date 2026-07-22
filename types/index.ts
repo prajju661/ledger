@@ -13,6 +13,12 @@ export interface Profile {
   user_type?: UserType | null
   created_at: string
   updated_at: string
+  blood_group?: string | null
+  doctor_name?: string | null
+  doctor_phone?: string | null
+  emergency_contact_name?: string | null
+  emergency_contact_phone?: string | null
+  medical_notes?: string | null
 }
 
 // ─── WhereDidItGo ─────────────────────────────────────────────────────────────
@@ -175,4 +181,150 @@ export interface GoalPlan {
     notes?: string
   }>
 }
+
+export interface ChildHomework {
+  id: string
+  user_id: string
+  subject: string
+  title: string
+  description?: string | null
+  due_date: string
+  priority: 'low' | 'medium' | 'high'
+  status: 'pending' | 'completed'
+  created_at: string
+  updated_at: string
+}
+
+export interface HomeworkState {
+  homework: ChildHomework[]
+  loading: boolean
+  error: string | null
+  fetchHomework: () => Promise<void>
+  addHomework: (data: {
+    subject: string
+    title: string
+    description?: string | null
+    due_date: string
+    priority: 'low' | 'medium' | 'high'
+  }) => Promise<boolean>
+  updateHomework: (id: string, updates: Partial<ChildHomework>) => Promise<boolean>
+  deleteHomework: (id: string) => Promise<boolean>
+}
+export interface ProfessionalTask {
+  id: string
+  user_id: string
+  title: string
+  description?: string | null
+  priority: 'low' | 'medium' | 'high'
+  due_date: string
+  status: 'pending' | 'in_progress' | 'completed'
+  created_at: string
+  updated_at: string
+}
+
+export interface ProfessionalMeeting {
+  id: string
+  user_id: string
+  title: string
+  date: string
+  time: string
+  location?: string | null
+  notes?: string | null
+  status: 'upcoming' | 'completed' | 'cancelled'
+  created_at: string
+  updated_at: string
+}
+
+export interface ProductivityStats {
+  todayCompleted: number
+  weekCompleted: number
+  completionRate: number
+  currentStreak: number
+  mostProductiveDay: string
+  averageDaily: number
+  aiTip: string
+}
+
+export interface ShoppingItem {
+  id: string
+  user_id: string
+  name: string
+  category: string
+  quantity: string
+  purchased: boolean
+  notes?: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface MealPlan {
+  id: string
+  user_id: string
+  day: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday'
+  meal_type: 'breakfast' | 'lunch' | 'dinner' | 'snack'
+  title: string
+  description?: string | null
+  status: 'planned' | 'completed'
+  created_at: string
+  updated_at: string
+}
+
+export interface HouseholdTransaction {
+  id: string
+  user_id: string
+  title: string
+  category: string
+  amount: number
+  date: string
+  type: 'income' | 'expense'
+  created_at: string
+  updated_at: string
+}
+
+export interface ElderMedication {
+  id: string
+  user_id: string
+  name: string
+  dosage: string
+  frequency: string
+  morning: boolean
+  afternoon: boolean
+  evening: boolean
+  night: boolean
+  reminder_time: string
+  start_date: string
+  end_date?: string | null
+  notes?: string | null
+  status: 'active' | 'completed' | 'paused'
+  created_at: string
+  updated_at: string
+}
+
+export interface HealthMetric {
+  id: string
+  user_id: string
+  metric_type: 'blood_pressure' | 'heart_rate' | 'blood_sugar' | 'weight' | 'sleep_hours' | 'water_intake' | 'mood' | 'energy_level'
+  value: string
+  date: string
+  time: string
+  notes?: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface NotificationSettings {
+  user_id: string
+  routines_enabled: boolean
+  homework_enabled: boolean
+  goals_enabled: boolean
+  medications_enabled: boolean
+  meetings_enabled: boolean
+  shopping_enabled: boolean
+  meals_enabled: boolean
+  emergency_enabled: boolean
+  created_at: string
+  updated_at: string
+}
+
+
 

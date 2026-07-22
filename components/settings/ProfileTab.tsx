@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { Camera, Lock, Mail } from 'lucide-react'
 import { format } from 'date-fns'
 import toast from 'react-hot-toast'
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Avatar } from '@/components/ui/Avatar'
 import { createClient } from '@/lib/supabase/client'
+import { Toggle } from '@/components/ui/Toggle'
 import type { Profile } from '@/types'
 
 interface ProfileTabProps {
@@ -23,6 +24,45 @@ export function ProfileTab({ profile, userEmail }: ProfileTabProps) {
   const [pendingFile, setPendingFile] = useState<File | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const [autoSend, setAutoSend] = useState(false)
+
+  // Load Auto Send settings on mount
+  useEffect(() => {
+    const saved = localStorage.getItem('lifeledger_voice_autosend')
+    if (saved !== null) {
+      setTimeout(() => {
+        setAutoSend(saved === 'true')
+      }, 0)
+    }
+  }, [])
+
+  // Sync setting if updated in chat panel
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const saved = localStorage.getItem('lifeledger_voice_autosend')
+      if (saved !== null) {
+        setAutoSend(saved === 'true')
+      }
+    }
+    window.addEventListener('storage', handleStorageChange)
+    return () => {
+      window.removeEventListener('storage', handleStorageChange)
+    }
+  }, [])
+
+  const handleToggleAutoSend = useCallback((checked: boolean) => {
+    setAutoSend(checked)
+    localStorage.setItem('lifeledger_voice_autosend', String(checked))
+    window.dispatchEvent(new Event('storage'))
+  }, [])
+
+  const [bloodGroup, setBloodGroup] = useState(profile.blood_group ?? '')
+  const [doctorName, setDoctorName] = useState(profile.doctor_name ?? '')
+  const [doctorPhone, setDoctorPhone] = useState(profile.doctor_phone ?? '')
+  const [emergencyContactName, setEmergencyContactName] = useState(profile.emergency_contact_name ?? '')
+  const [emergencyContactPhone, setEmergencyContactPhone] = useState(profile.emergency_contact_phone ?? '')
+  const [medicalNotes, setMedicalNotes] = useState(profile.medical_notes ?? '')
 
   const avatarBucket = process.env.NEXT_PUBLIC_AVATARS_BUCKET ?? 'avatars'
 
@@ -86,10 +126,20 @@ export function ProfileTab({ profile, userEmail }: ProfileTabProps) {
         newAvatarUrl = publicUrl
       }
 
+      const payload: Record<string, string | null> = { name: name.trim(), avatar_url: newAvatarUrl }
+      if (profile.user_type === 'elder') {
+        payload.blood_group = bloodGroup
+        payload.doctor_name = doctorName
+        payload.doctor_phone = doctorPhone
+        payload.emergency_contact_name = emergencyContactName
+        payload.emergency_contact_phone = emergencyContactPhone
+        payload.medical_notes = medicalNotes
+      }
+
       const res = await fetch('/api/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name.trim(), avatar_url: newAvatarUrl }),
+        body: JSON.stringify(payload),
       })
 
       const json = await res.json()
@@ -187,14 +237,105 @@ export function ProfileTab({ profile, userEmail }: ProfileTabProps) {
             maxLength={100}
           />
 
+          {profile.user_type === 'elder' && (
+            <div className="border-t border-white/[0.08] pt-4 space-y-4">
+              <h4 className="text-sm font-semibold text-text-primary flex items-center gap-2">
+                <span>🚨</span> Medical & Emergency Settings
+              </h4>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex flex-col">
+                  <label htmlFor="bloodGroup" className="text-xs font-medium text-text-secondary mb-1.5">
+                    Blood Group
+                  </label>
+                  <select
+                    id="bloodGroup"
+                    value={bloodGroup}
+                    onChange={(e) => setBloodGroup(e.target.value)}
+                    className="glass-input w-full bg-bg-surface/50 text-text-primary text-sm rounded-xl py-2 px-3 focus:outline-none focus:ring-1 focus:ring-accent-primary"
+                  >
+                    <option value="" className="bg-bg-surface">Select Blood Group</option>
+                    <option value="A+" className="bg-bg-surface">A+</option>
+                    <option value="A-" className="bg-bg-surface">A-</option>
+                    <option value="B+" className="bg-bg-surface">B+</option>
+                    <option value="B-" className="bg-bg-surface">B-</option>
+                    <option value="AB+" className="bg-bg-surface">AB+</option>
+                    <option value="AB-" className="bg-bg-surface">AB-</option>
+                    <option value="O+" className="bg-bg-surface">O+</option>
+                    <option value="O-" className="bg-bg-surface">O-</option>
+                    <option value="Unknown" className="bg-bg-surface">Unknown</option>
+                  </select>
+                </div>
+                
+                <Input
+                  label="Allergies / Medical Notes"
+                  value={medicalNotes}
+                  onChange={(e) => setMedicalNotes(e.target.value)}
+                  placeholder="e.g. Penicillin allergy, Diabetes"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Input
+                  label="Emergency Contact Name"
+                  value={emergencyContactName}
+                  onChange={(e) => setEmergencyContactName(e.target.value)}
+                  placeholder="e.g. John Doe (Son)"
+                />
+                <Input
+                  label="Emergency Contact Phone"
+                  value={emergencyContactPhone}
+                  onChange={(e) => setEmergencyContactPhone(e.target.value)}
+                  placeholder="e.g. +1 555-0199"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Input
+                  label="Primary Doctor Name"
+                  value={doctorName}
+                  onChange={(e) => setDoctorName(e.target.value)}
+                  placeholder="e.g. Dr. Smith"
+                />
+                <Input
+                  label="Primary Doctor Phone"
+                  value={doctorPhone}
+                  onChange={(e) => setDoctorPhone(e.target.value)}
+                  placeholder="e.g. +1 555-0144"
+                />
+              </div>
+            </div>
+          )}
+
           <Button
             onClick={handleSave}
             isLoading={isSaving}
             disabled={isSaving}
-            className="w-full"
+            className="w-full mt-4"
           >
             Save Changes
           </Button>
+        </div>
+      </GlassCard>
+
+      {/* Voice Preferences */}
+      <GlassCard className="p-6">
+        <h3 className="text-sm font-semibold text-text-secondary uppercase tracking-wider mb-4">
+          Voice Preferences
+        </h3>
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium text-text-primary mb-1">
+              Auto Send Chat Messages
+            </p>
+            <p className="text-xs text-text-muted">
+              Automatically send messages immediately after voice recognition finishes.
+            </p>
+          </div>
+          <Toggle
+            checked={autoSend}
+            onChange={handleToggleAutoSend}
+          />
         </div>
       </GlassCard>
 

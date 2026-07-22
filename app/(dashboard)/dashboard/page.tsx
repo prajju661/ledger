@@ -49,7 +49,7 @@ export default async function DashboardPage() {
       .limit(5),
 
     // User profile
-    supabase.from('profiles').select('name, user_type, avatar_url').eq('id', user.id).single(),
+    supabase.from('profiles').select('id, name, user_type, avatar_url, created_at, updated_at, blood_group, doctor_name, doctor_phone, emergency_contact_name, emergency_contact_phone, medical_notes').eq('id', user.id).single(),
   ])
 
   const stats = {
@@ -74,6 +74,24 @@ export default async function DashboardPage() {
     ? 'elder'
     : dbUserType) as 'child' | 'professional' | 'homemaker' | 'elder' | null
 
+  // Fetch medicines if user is an elder
+  let medicines: Routine[] = []
+  if (userType === 'elder') {
+    const { data: meds } = await supabase
+      .from('routines')
+      .select('*')
+      .eq('user_id', user.id)
+      .eq('is_active', true)
+      .lte('next_due', todayStr)
+      .or('title.ilike.%medicine%,title.ilike.%pill%,title.ilike.%dose%,title.ilike.%med%')
+    medicines = (meds || []) as Routine[]
+  }
+
+  const profileData = profileRes.data ? {
+    ...profileRes.data,
+    user_type: userType
+  } : null
+
   return (
     <PageTransition>
       <DashboardPageClient
@@ -83,6 +101,8 @@ export default async function DashboardPage() {
         routines={(upcomingRoutinesRes.data ?? []) as Routine[]}
         logs={(recentLogsRes.data ?? []) as ActivityLog[]}
         userType={userType}
+        profile={profileData}
+        todayMedicines={medicines}
       />
     </PageTransition>
   )

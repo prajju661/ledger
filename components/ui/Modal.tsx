@@ -71,7 +71,7 @@ export function Modal({
               aria-labelledby={title ? 'modal-title' : undefined}
               aria-describedby={description ? 'modal-description' : undefined}
               className={cn(
-                'glass-modal w-full sm:rounded-2xl rounded-t-2xl p-6',
+                'glass-modal w-full sm:rounded-2xl rounded-t-2xl p-6 max-h-[90vh] overflow-y-auto custom-scrollbar',
                 maxWidth,
                 className
               )}

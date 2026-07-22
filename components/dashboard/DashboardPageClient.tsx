@@ -6,7 +6,8 @@ import { DashboardHeader } from './DashboardHeader'
 import { DashboardSection } from './DashboardSection'
 import { dashboardConfig } from './dashboardConfig'
 import { staggerContainer, fadeInUp } from '@/lib/animations'
-import type { Routine, ActivityLog, UserType } from '@/types'
+import { useHomework } from '@/hooks/useHomework'
+import type { Routine, ActivityLog, UserType, Profile } from '@/types'
 
 interface DashboardStats {
   totalItems: number
@@ -28,6 +29,8 @@ interface DashboardPageClientProps {
   routines: Routine[]
   logs: ActivityLog[]
   userType?: UserType | null
+  profile?: Profile | null
+  todayMedicines?: Routine[]
 }
 
 export function DashboardPageClient({
@@ -37,6 +40,8 @@ export function DashboardPageClient({
   routines,
   logs,
   userType,
+  profile,
+  todayMedicines,
 }: DashboardPageClientProps) {
   const resolvedType = userType || 'professional'
   const sections = dashboardConfig[resolvedType] || dashboardConfig.professional
@@ -44,6 +49,9 @@ export function DashboardPageClient({
   // Local state to keep quick action additions reactive
   const [localRoutines, setLocalRoutines] = useState<Routine[]>(routines)
   const [localLogs, setLocalLogs] = useState<ActivityLog[]>(logs)
+
+  // Fetch homework only if child role is active
+  const homeworkState = useHomework(resolvedType === 'child')
 
   const handleRoutineAdded = (newRoutine: Routine) => {
     setLocalRoutines((prev) => [newRoutine, ...prev].slice(0, 5))
@@ -77,6 +85,9 @@ export function DashboardPageClient({
             userType={resolvedType}
             onRoutineAdded={handleRoutineAdded}
             onLogAdded={handleLogAdded}
+            profile={profile}
+            todayMedicines={todayMedicines}
+            homeworkState={homeworkState}
           />
         </motion.div>
       ))}

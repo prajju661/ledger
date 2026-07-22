@@ -24,7 +24,10 @@ export function MiniAIChat() {
       <div className="flex items-center gap-2 mb-3">
         <div
           className="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0 animate-pulse"
-          style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.3), rgba(139,92,246,0.15))', boxShadow: '0 0 12px rgba(99,102,241,0.25)' }}
+          style={{
+            background: 'linear-gradient(135deg, rgba(var(--theme-accent-primary-rgb, 99, 102, 241), 0.3), rgba(var(--theme-accent-secondary-rgb, 139, 92, 246), 0.15))',
+            boxShadow: '0 0 12px rgba(var(--theme-accent-primary-rgb, 99, 102, 241), 0.25)'
+          }}
         >
           ✦
         </div>
@@ -46,8 +49,8 @@ export function MiniAIChat() {
         />
         <button
           type="submit"
-          className="w-9 h-9 flex items-center justify-center rounded-xl shrink-0 text-white"
-          style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}
+          className="w-9 h-9 flex items-center justify-center rounded-xl shrink-0 text-white cursor-pointer"
+          style={{ background: 'linear-gradient(135deg, var(--theme-accent-primary, #6366f1), var(--theme-accent-secondary, #8b5cf6))' }}
           aria-label="Open AI chat"
         >
           <ArrowRight size={14} />

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { format } from 'date-fns'
 import { Avatar } from '@/components/ui/Avatar'
 import { fadeInDown } from '@/lib/animations'
+import { RoleIllustration } from '@/components/theme/RoleTheme'
 
 interface DashboardHeaderProps {
   name: string
@@ -41,11 +42,15 @@ export function DashboardHeader({ name, avatarUrl }: DashboardHeaderProps) {
           </p>
         </div>
       </div>
-      <div className="flex flex-col items-start sm:items-end justify-center shrink-0">
-        <span className="text-[10px] font-semibold tracking-wider text-text-muted uppercase">Today&apos;s Date</span>
-        <span className="text-sm font-bold text-text-secondary">
-          {format(new Date(), 'EEEE, MMMM d, yyyy')}
-        </span>
+      
+      <div className="flex items-center gap-5 shrink-0">
+        <RoleIllustration className="hidden md:block opacity-40 hover:opacity-80 transition-opacity duration-300 pointer-events-none" />
+        <div className="flex flex-col items-start sm:items-end justify-center">
+          <span className="text-[10px] font-semibold tracking-wider text-text-muted uppercase">Today&apos;s Date</span>
+          <span className="text-sm font-bold text-text-secondary">
+            {format(new Date(), 'EEEE, MMMM d, yyyy')}
+          </span>
+        </div>
       </div>
     </motion.div>
   )

@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { generateText } from '@/lib/ai/gemini'
+import { buildSearchSystemPrompt } from '@/lib/ai/personalityConfig'
+import type { UserType } from '@/types'
 import { format, subDays } from 'date-fns'
 
 interface Classification {
@@ -28,30 +30,15 @@ export async function GET(request: NextRequest) {
     }
 
     // 1. Classification using Gemini
-    const systemInstruction = `You are the intent classifier and keyword extractor for LifeLedger AI.
-Analyze the user's natural language search query and classify it.
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('user_type')
+      .eq('id', user.id)
+      .single()
+    const dbUserType = profile?.user_type
+    const userType = (dbUserType === 'student' ? 'child' : dbUserType === 'senior' ? 'elder' : (dbUserType ?? 'professional')) as UserType
 
-You MUST respond with ONLY valid JSON (no markdown blocks, no extra text) in this exact shape:
-{
-  "target": "items" | "routines" | "goals" | "activity_logs" | "all",
-  "keywords": "extracted search keywords",
-  "isMedicine": boolean,
-  "isShopping": boolean,
-  "isToday": boolean,
-  "isYesterday": boolean
-}
-
-Classification Guide:
-- If query refers to locating items, keys, objects, locations (e.g. "where is...", "find my..."): target="items"
-- If query refers to routines, habits, medication schedules, repeating tasks (e.g. "what routines...", "do I have...", "medicines"): target="routines"
-- If query refers to goals, milestones, plans (e.g. "my goals", "what did I set"): target="goals"
-- If query refers to logs, past actions, yesterday's records (e.g. "what did I do...", "past logs"): target="activity_logs"
-- If it is broad or generic: target="all"
-- Set isMedicine=true if it refers to pill, capsule, dosage, medicine, health.
-- Set isShopping=true if it refers to grocery, food items, market, shopping list.
-- Set isToday=true if user specifies today, current day.
-- Set isYesterday=true if user specifies yesterday, last day.
-`
+    const systemInstruction = buildSearchSystemPrompt(userType)
 
     const aiRes = await generateText(systemInstruction, `Query: ${queryStr}`)
     const cleaned = aiRes.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim()

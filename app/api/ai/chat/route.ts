@@ -4,6 +4,7 @@ import { AI_MODEL, MAX_TOKENS, TEMPERATURE } from '@/lib/openai/client'
 import { tools }             from '@/lib/ai/tools'
 import { executeTool }       from '@/lib/ai/functionHandlers'
 import { buildSystemPrompt } from '@/lib/ai/systemPrompt'
+import { buildAIContext }    from '@/lib/ai/contextBuilder'
 import {
   generateWithTools,
   generateWithToolResult,
@@ -51,13 +52,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ data: null, error: 'Message is required.' }, { status: 400 })
     }
 
-    // ── User profile for system prompt ─────────────────────────────────────────
+    // ── Load User AI Context Once ──────────────────────────────────────────────
+    const contextStr = await buildAIContext(user.id)
+
+    // Fetch profile to get name and user_type automatically
     const { data: profile } = await supabase
       .from('profiles')
-      .select('name')
+      .select('name, user_type')
       .eq('id', user.id)
-      .single()
+      .maybeSingle()
     const userName = profile?.name ?? 'there'
+    const userType = profile?.user_type ?? 'professional'
 
     // ── Conversation history (last 10 msgs in session) ─────────────────────────
     const { data: history } = await supabase
@@ -72,7 +77,7 @@ export async function POST(request: NextRequest) {
       content: m.message,
     }))
 
-    const systemPrompt  = buildSystemPrompt(userName)
+    const systemPrompt  = buildSystemPrompt(userName, userType, contextStr)
     const geminiTools   = buildGeminiTools(tools)
 
     // ── First Gemini call ──────────────────────────────────────────────────────

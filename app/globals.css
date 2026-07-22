@@ -9,10 +9,10 @@
   --color-bg-elevated: #13131f;
   --color-bg-overlay:  #1a1a2e;
 
-  /* Brand accent */
-  --color-accent-primary:   #6366f1;
-  --color-accent-secondary: #8b5cf6;
-  --color-accent-glow:      #a78bfa;
+  /* Brand accent (mapped to dynamic theme variables) */
+  --color-accent-primary:   var(--theme-accent-primary, #6366f1);
+  --color-accent-secondary: var(--theme-accent-secondary, #8b5cf6);
+  --color-accent-glow:      var(--theme-accent-glow, #a78bfa);
 
   /* Module accent colors */
   --color-module-items:    #06b6d4;
@@ -40,6 +40,11 @@
   --animate-pulse-slow: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --animate-float: float 6s ease-in-out infinite;
   --animate-glow: glow 2s ease-in-out infinite;
+
+  /* Dynamic rounded border utilities mapped to theme config */
+  --radius-xl: var(--theme-radius-xl, 0.75rem);
+  --radius-2xl: var(--theme-radius-2xl, 1rem);
+  --radius-3xl: var(--theme-radius-3xl, 1.5rem);
 
   /* Backdrop blur extension */
   --blur-xs: 2px;
@@ -175,4 +180,63 @@
   .animate-pulse-slow {
     animation: var(--animate-pulse-slow);
   }
+}
+
+/* ─── Role Theme Overrides ─────────────────────────────────────────────────── */
+
+/* 1. Dynamic shimmers for loading skeletons */
+.theme-child .animate-pulse {
+  background-color: rgba(14, 165, 233, 0.08) !important;
+}
+.theme-homemaker .animate-pulse {
+  background-color: rgba(16, 185, 129, 0.08) !important;
+}
+.theme-elder .animate-pulse {
+  background-color: rgba(168, 85, 247, 0.12) !important;
+}
+
+/* 2. Accessibility scale and contrast rules for Elder */
+.theme-elder {
+  font-size: 1.085rem; /* global root scale bump */
+}
+.theme-elder .text-xs {
+  font-size: 0.85rem !important; /* bump xs to near sm */
+}
+.theme-elder .text-sm {
+  font-size: 0.975rem !important; /* bump sm to near base */
+}
+.theme-elder .text-base,
+.theme-elder p,
+.theme-elder textarea,
+.theme-elder input {
+  font-size: 1.075rem !important; /* bump base/paragraphs */
+}
+.theme-elder .text-lg {
+  font-size: 1.25rem !important;
+}
+.theme-elder .text-xl {
+  font-size: 1.45rem !important;
+}
+.theme-elder .text-2xl {
+  font-size: 1.75rem !important;
+}
+
+/* Elder high-contrast overrides */
+.theme-elder * {
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+.theme-elder .glass {
+  background: rgba(10, 10, 15, 0.92) !important; /* less translucent, more solid dark */
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 8px 32px rgba(0, 0, 0, 0.6) !important;
+}
+.theme-elder .glass-hover:hover {
+  background: rgba(10, 10, 15, 0.96) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+.theme-elder .text-text-secondary {
+  color: var(--color-text-primary) !important; /* boost contrast for descriptive texts */
+}
+.theme-elder .text-text-muted {
+  color: #94a3b8 !important; /* boost contrast for secondary texts */
 }

@@ -147,7 +147,7 @@ export function MobileSidebar({ user, isOpen, onClose }: MobileSidebarProps) {
                 <div className="flex items-center gap-2.5">
                   <div
                     className="w-8 h-8 rounded-lg flex items-center justify-center"
-                    style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}
+                    style={{ background: 'linear-gradient(135deg, var(--theme-accent-primary, #6366f1), var(--theme-accent-secondary, #8b5cf6))' }}
                   >
                     <Bot size={16} className="text-white" />
                   </div>
@@ -187,7 +187,7 @@ export function MobileSidebar({ user, isOpen, onClose }: MobileSidebarProps) {
                             <span
                               className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full"
                               style={{
-                                background: item.accent ?? 'linear-gradient(to bottom, #6366f1, #8b5cf6)',
+                                background: item.accent ?? 'linear-gradient(to bottom, var(--theme-accent-primary, #6366f1), var(--theme-accent-secondary, #8b5cf6))',
                               }}
                             />
                           )}
@@ -202,7 +202,7 @@ export function MobileSidebar({ user, isOpen, onClose }: MobileSidebarProps) {
                             {isAI && (
                               <span
                                 className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full animate-glow"
-                                style={{ background: '#6366f1' }}
+                                style={{ background: 'var(--theme-accent-primary, #6366f1)' }}
                               />
                             )}
                           </span>

@@ -121,8 +121,8 @@ export function Sidebar({ user }: SidebarProps) {
               exit={{ opacity: 0, scale: 0.8 }}
               className="w-8 h-8 rounded-lg flex items-center justify-center"
               style={{
-                background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-                boxShadow: '0 0 16px rgba(99,102,241,0.4)',
+                background: 'linear-gradient(135deg, var(--theme-accent-primary, #6366f1), var(--theme-accent-secondary, #8b5cf6))',
+                boxShadow: '0 0 16px rgba(var(--theme-accent-primary-rgb, 99, 102, 241), 0.4)',
               }}
             >
               <Bot size={16} className="text-white" />
@@ -138,8 +138,8 @@ export function Sidebar({ user }: SidebarProps) {
               <div
                 className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
                 style={{
-                  background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-                  boxShadow: '0 0 16px rgba(99,102,241,0.4)',
+                  background: 'linear-gradient(135deg, var(--theme-accent-primary, #6366f1), var(--theme-accent-secondary, #8b5cf6))',
+                  boxShadow: '0 0 16px rgba(var(--theme-accent-primary-rgb, 99, 102, 241), 0.4)',
                 }}
               >
                 <Bot size={16} className="text-white" />
@@ -181,7 +181,7 @@ export function Sidebar({ user }: SidebarProps) {
                     layoutId="active-indicator"
                     className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full"
                     style={{
-                      background: item.accent ?? 'linear-gradient(to bottom, #6366f1, #8b5cf6)',
+                      background: item.accent ?? 'linear-gradient(to bottom, var(--theme-accent-primary, #6366f1), var(--theme-accent-secondary, #8b5cf6))',
                     }}
                   />
                 )}
@@ -199,7 +199,7 @@ export function Sidebar({ user }: SidebarProps) {
                   {isAI && (
                     <span
                       className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full animate-glow"
-                      style={{ background: '#6366f1' }}
+                      style={{ background: 'var(--theme-accent-primary, #6366f1)' }}
                     />
                   )}
                 </span>

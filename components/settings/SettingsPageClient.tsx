@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { SettingsTabs, type SettingsTab } from './SettingsTabs'
 import { ProfileTab } from './ProfileTab'
+import { FamilySharingPage } from './FamilySharingPage'
 import { SecurityTab } from './SecurityTab'
+import { NotificationsTab } from './NotificationsTab'
 import { UsageTab } from './UsageTab'
 import { DangerZoneTab } from './DangerZoneTab'
 import { fadeIn } from '@/lib/animations'
@@ -42,7 +44,11 @@ export function SettingsPageClient({ profile, userEmail, stats }: SettingsPageCl
               {activeTab === 'profile'  && (
                 <ProfileTab profile={profile} userEmail={userEmail} />
               )}
+              {activeTab === 'family'   && (
+                <FamilySharingPage profile={profile} />
+              )}
               {activeTab === 'security' && <SecurityTab />}
+              {activeTab === 'notifications' && <NotificationsTab />}
               {activeTab === 'usage'    && <UsageTab stats={stats} />}
               {activeTab === 'danger'   && <DangerZoneTab />}
             </motion.div>
